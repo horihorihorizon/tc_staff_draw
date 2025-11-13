@@ -1,4 +1,6 @@
-﻿namespace tc_staff_draw
+﻿using System.Collections.Generic;
+
+namespace tc_staff_draw
 {
     /// <summary>
     /// スタフの内容に関する構造体
@@ -18,41 +20,49 @@
         /// <summary>
         /// （下側）タイムテーブル欄に表示するテキストに関するの構造体
         /// </summary>
-        public struct TimeTable
+        public class TimeTable
         {
             /// <summary>
             /// （左から1番目）駅名
             /// </summary>
-            public string Station;
+            public string Station  = "";
 
             /// <summary>
             /// （左から2,3,4番目）到着時刻
             /// </summary>
-            public string[] ArrivalTime;
+            public string[] ArrivalTime = new string[3] { "", "", "" };
 
             /// <summary>
             /// （左から2,3,4番目）出発時刻
             /// </summary>
-            public string[] DepatureTime;
+            public string[] DepatureTime = new string[3] { "", "", "" };
 
             /// <summary>
             /// （左から5番目）番線等
             /// </summary>
-            public string Supplement1;
+            public string Supplement1 = "";
 
             /// <summary>
             /// （一番右）入替開始時刻等
             /// </summary>
-            public string Supplement2;
+            public string Supplement2 = "";
 
             /// <summary>
             /// 停車駅を表すフラグ
             /// </summary>
-            public bool Stop;
+            public bool Stop = true;
         }
         /// <summary>
         /// （下側）タイムテーブル欄に表示するテキスト
         /// </summary>
-        public TimeTable[] TimeTables;
+        public List<TimeTable> TimeTables;
+
+        public bool IsNull()
+        {
+            if (Titles == null) return true;
+            else if (TrainType == null) return true;
+            else if (TimeTables == null) return true;
+            else return false;
+        }
     }
 }

@@ -14,9 +14,11 @@ namespace tc_staff_draw
         [STAThread]
         static void Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            DigitalStaff form = new DigitalStaff();
+            form.LoadStaff("1019A");
+            form.ShowDialog();
+
         }
     }
 }

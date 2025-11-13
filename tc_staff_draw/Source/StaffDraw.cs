@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Windows.Forms;
 
 namespace tc_staff_draw
 {
@@ -21,16 +22,12 @@ namespace tc_staff_draw
         /// <param name="buffer">描画先のグラフィックスバッファー</param>
         public void DrawAll(BufferedGraphics buffer)
         {
+            if(Design == null) return;
             DrawBackGround(buffer);
             DrawTitle(buffer);
             DrawTrainType(buffer);
             DrawTimeTable(buffer);
         }
-
-
-
-
-
 
         /// <summary>
         /// 背景色と枠の描画
@@ -39,7 +36,7 @@ namespace tc_staff_draw
         {
             buffer.Graphics.Clear(Design.Globals.BackColor);
             buffer.Graphics.DrawRectangle(
-                new Pen(Design.Globals.LineColor),
+                new Pen(Design.Globals.LineColor,2),
                 new Rectangle(
                     Design.Globals.Margin.Width,
                     Design.Globals.Margin.Height,
@@ -60,11 +57,18 @@ namespace tc_staff_draw
                     Design.Titles.Size.Width,
                     Design.Titles.Size.Height);
 
-            buffer.Graphics.DrawRectangle(new Pen(Design.Globals.LineColor), rect);
+            buffer.Graphics.DrawRectangle(new Pen(Design.Globals.LineColor,2), rect);
+
+            rect = new Rectangle(
+                    Design.Globals.Margin.Width,
+                    Design.Globals.Margin.Height,
+                    Design.Titles.Size.Width,
+                    (int)(Design.Globals.Font.Height * 1.5));
 
             for (int i = 0; i < Data.Titles.Length; i++)
             {
-                buffer.Graphics.DrawString(Data.Titles[i], Design.Globals.Font, new SolidBrush(Design.Globals.FontColor), rect.X, rect.Y + Design.Globals.Font.Height * i);
+                DrawString(buffer, Data.Titles[i], Design.Globals.Font, new SolidBrush(Design.Globals.FontColor), rect);
+                rect.Y += rect.Height;
             }
         }
 
@@ -79,11 +83,11 @@ namespace tc_staff_draw
                     Design.TrainTypes.Size.Width,
                     Design.TrainTypes.Size.Height);
 
-            buffer.Graphics.DrawRectangle(new Pen(Design.Globals.LineColor), rect);
+            buffer.Graphics.DrawRectangle(new Pen(Design.Globals.LineColor,2), rect);
 
-            buffer.Graphics.FillRectangle(new SolidBrush(Design.TrainTypes.BackColor), InnerRectangle(rect));
+            buffer.Graphics.FillRectangle(new SolidBrush(Design.TrainTypes.BackColor), InnerRectangle(rect,2));
 
-            buffer.Graphics.DrawString(Data.TrainType, Design.TrainTypes.Font, new SolidBrush(Design.TrainTypes.FontColor), rect.X, rect.Y);
+            DrawString(buffer, Data.TrainType, Design.TrainTypes.Font, new SolidBrush(Design.TrainTypes.FontColor), InnerRectangle(rect,2));
         }
 
         /// <summary>
@@ -100,7 +104,12 @@ namespace tc_staff_draw
             int pos_y = Design.Globals.Margin.Height + Design.Titles.Size.Height;
             int height;
 
-            for (int i = 0; i < Data.TimeTables.Length; i++)
+            if(Data.TimeTables == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < Data.TimeTables.Count; i++)
             {
                 pos_x = Design.Globals.Margin.Width;
                 height = CalcTimeTableHeight(Data.TimeTables[i], Design.TimeTables);
@@ -120,12 +129,12 @@ namespace tc_staff_draw
                     brush_text = new SolidBrush(Design.TimeTables.FontColorTransitStation);
                     font = Design.TimeTables.FontTransitStation;
                 }
-                buffer.Graphics.FillRectangle(brush_fill, InnerRectangle(rect));
-                buffer.Graphics.DrawString(Data.TimeTables[i].Station, font, brush_text, InnerRectangle(rect));
+                buffer.Graphics.FillRectangle(brush_fill, InnerRectangle(rect,1));
+                DrawString(buffer, Data.TimeTables[i].Station, font, brush_text, InnerRectangle(rect,1));
                 pos_x += rect.Width;
 
-
-                brush_text = new SolidBrush(Design.Globals.LineColor);
+                font = Design.Globals.Font;
+                brush_text = new SolidBrush(Design.Globals.FontColor);
 
                 // 時間（左から2,3,4番目）
                 for (int j = 0; j < 3; j++)
@@ -149,8 +158,8 @@ namespace tc_staff_draw
 
                         if (hms[0] != "" || hms[1] != "" || hms[2] != "")
                         {
-                            rect = new Rectangle(pos_x, pos_y + ofs_y, Design.TimeTables.WidthTime, height);
-                            buffer.Graphics.DrawString(hms[j], font, brush_text, InnerRectangle(rect));
+                            rect = new Rectangle(pos_x, pos_y + ofs_y, Design.TimeTables.WidthTime, Design.TimeTables.Height);
+                            DrawString(buffer, hms[j], font, brush_text, InnerRectangle(rect,1));
                             ofs_y += Design.TimeTables.Height;
                         }
                     }
@@ -160,15 +169,17 @@ namespace tc_staff_draw
                 // 着発番線等（左から5番目）
                 rect = new Rectangle(pos_x, pos_y, Design.TimeTables.WidthSup1, height);
                 buffer.Graphics.DrawRectangle(pen_line, rect);
-                buffer.Graphics.DrawString(Data.TimeTables[i].Supplement1, font, brush_text, InnerRectangle(rect));
+
+                rect = new Rectangle(pos_x, pos_y, Design.TimeTables.WidthSup1, Design.TimeTables.Height);
+                DrawString(buffer, Data.TimeTables[i].Supplement1, font, brush_text, InnerRectangle(rect,1));
                 pos_x += rect.Width;
 
                 // 入替時刻等（左から6番目）
-                rect = new Rectangle(pos_x, pos_y, Design.TimeTables.WidthSup2, height);
-                buffer.Graphics.DrawString(Data.TimeTables[i].Supplement2, font, brush_text, InnerRectangle(rect));
+                rect = new Rectangle(pos_x, pos_y, Design.TimeTables.WidthSup2, Design.TimeTables.Height);
+                DrawString(buffer, Data.TimeTables[i].Supplement2, font, brush_text, InnerRectangle(rect,1));
                 pos_x += rect.Width;
 
-                pos_y += rect.Height;
+                pos_y += height;
             }
 
         }
@@ -176,9 +187,9 @@ namespace tc_staff_draw
         /// <summary>
         /// 枠の内側の領域を返す
         /// </summary>
-        private Rectangle InnerRectangle(Rectangle rect)
+        private Rectangle InnerRectangle(Rectangle rect, int space)
         {
-            return new Rectangle(rect.X + 1, rect.Y + 1, rect.Width - 1, rect.Height - 1);
+            return new Rectangle(rect.X + 1, rect.Y + 1, rect.Width  - space, rect.Height - space);
         }
 
         /// <summary>
@@ -199,6 +210,22 @@ namespace tc_staff_draw
             }
 
             return height;
+        }
+
+        private void DrawString(BufferedGraphics bg, string s, Font font, Brush brush, Rectangle rect)
+        {
+            int y = rect.Y + (rect.Height - font.Height) / 2;
+            int x = rect.X;
+            int w = rect.Width;
+            int h = rect.Height;
+            
+            int len = TextRenderer.MeasureText(s, font).Width;
+            if (w < len)
+            {
+               font = new Font(font.FontFamily, font.Size * w / len) ;
+            }
+
+            bg.Graphics.DrawString(s, font, brush, new Rectangle(x,y,w,h));
         }
     }
 }

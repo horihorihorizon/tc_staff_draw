@@ -1,6 +1,6 @@
 ﻿namespace tc_staff_draw
 {
-    partial class Form1
+    partial class DigitalStaff
     {
         /// <summary>
         /// 必要なデザイナー変数です。
@@ -34,7 +34,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(384, 361);
+            this.ClientSize = new System.Drawing.Size(424, 621);
             this.Name = "Form1";
             this.Text = "Form1";
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.Form1_Paint);
