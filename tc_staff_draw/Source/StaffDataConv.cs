@@ -120,7 +120,7 @@ namespace tc_staff_draw
             // ----------- タイトルの生成 -----------
             staff_data.Titles = new string[5]
             {
-                "大道寺列車区",
+                DecideReshaku(train_number),
                 "　　列車番号　　" + csv_data[SearchIndexRow(csv_data, "列車番号")][csv_col],
                 "　　　　種別　　" + csv_data[SearchIndexRow(csv_data, "列車種別")][csv_col],
                 "　　　　行先　　" + csv_data[SearchIndexRow(csv_data, "終着駅")][csv_col],
@@ -264,6 +264,28 @@ namespace tc_staff_draw
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// 列番から列車区を判定
+        /// </summary>
+        static private string DecideReshaku(string train_number)
+        {
+            if(train_number.Length < 0)
+            {
+                return "";
+            }
+            else
+            {
+                if (train_number[train_number.Length-1] == 'A')
+                {
+                    return "駒野列車区";
+                }
+                else
+                {
+                    return "大道寺列車区";
+                }
+            }
         }
 
         /// <summary>
