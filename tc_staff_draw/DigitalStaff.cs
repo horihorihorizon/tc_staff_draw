@@ -56,7 +56,7 @@ namespace tc_staff_draw
         {
             TrainNumber = train_number;
 
-            foreach (string csv in staff_setting.OnDiaCsv)
+            foreach (string csv in staff_setting.OuDiaCsv)
             {
                 // CSV読み込み
                 string[][] csv_data = StaffDataConv.LoadCsv(csv);

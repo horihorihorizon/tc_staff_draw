@@ -1,6 +1,6 @@
 # tc_staff_draw (Digital Staff)
 
-OnDia2で出力したCSV形式のダイヤ情報を読み込んで、スタフを表示するソフトです。  
+OuDia2で出力したCSV形式のダイヤ情報を読み込んで、スタフを表示するソフトです。  
 
 ## 使い方
 
@@ -48,16 +48,16 @@ form.DrawAll();
 
 ## 設定ファイルについて  
 `StaffSetting.xml` には、次の2つの要素があります。  
-* \<OnDiaCsv\>  
+* \<OuDiaCsv\>  
 * \<ThemeFile\> 
 
-`OnDiaCsv` には、OnDia2で出力したCSVファイルの相対パスを指定します。  
+`OuDiaCsv` には、OnDia2で出力したCSVファイルの相対パスを指定します。  
 次のように記述することで、複数のCSVを読み込む事ができます。
 ```xml
-  <OnDiaCsv>  
+  <OuDiaCsv>  
     <string>dia1.csv</string>  
 	<string>dia2.csv</string>  
-  </OnDiaCsv>
+  </OuDiaCsv>
 ```
 `ThemeFile` には、配色テーマが記述されているxmlファイルの相対パスを指定します。  
 このファイルを変更することで、白背景に黒字、黒背景に白地など、スタフの配色を変更する事ができます。

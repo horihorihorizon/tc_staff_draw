@@ -15,7 +15,7 @@ namespace tc_staff_draw
     /// </summary>
     public partial class StaffSetting
     {
-        public string[] OnDiaCsv;
+        public string[] OuDiaCsv;
         public string ThemeFile;
 
         [XmlIgnore]
@@ -34,7 +34,7 @@ namespace tc_staff_draw
             StaffSetting setting = (StaffSetting)serializer.Deserialize(reader);
             reader.Close();
 
-            OnDiaCsv = setting.OnDiaCsv;
+            OuDiaCsv = setting.OuDiaCsv;
             ThemeFile = setting.ThemeFile;
 
             // StaffThemeに記載されたテーマファイルを読み取り
