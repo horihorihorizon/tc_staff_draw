@@ -27,7 +27,7 @@ namespace tc_staff_draw
             fs.Close();
 
             // OuDiaSecondで出力したcsvを行列(mtcsv[][])に変換
-            csv = csv.Replace("\\r\\n", "\\n");
+            csv = csv.Replace("\r\n", "\n");
             string[] temp = csv.Split('\n');
             string[][] mtcsv = new string[temp.Length][];
             for (int i = 0; i < temp.Length; i++)
@@ -65,6 +65,8 @@ namespace tc_staff_draw
 
             // パッチ処理
             Patch_CorrStartingStationLabel(ref csv_data);
+
+            SaveCsv(csv_data, "debug.csv");
 
             // 本処理
             return ConvMain(csv_data, ref staff_data, train_number);
@@ -370,5 +372,22 @@ namespace tc_staff_draw
             return ret;
         }
 
+        /// <summary>
+        /// 配列をCSVで保存する
+        /// </summary>
+        static private void SaveCsv(string[][] data, string filename)
+        {
+            StreamWriter sw = new StreamWriter(filename, false, Encoding.UTF8);
+            for(int i = 0; i < data.Length; i++)
+            {
+                string str = "";
+                for(int j = 0; j < data[i].Length; j++)
+                {
+                    str += data[i][j] + ",";
+                }
+                sw.WriteLine(str);
+            }
+            sw.Close();
+        }
     }
 }
