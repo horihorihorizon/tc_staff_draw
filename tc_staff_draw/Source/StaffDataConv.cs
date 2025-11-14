@@ -132,11 +132,22 @@ namespace tc_staff_draw
 
             // -------- タイムテーブルの生成 --------
             staff_data.TimeTables = new List<StaffData.TimeTable>();
-
-            // 終着駅作業の次の行から検索を開始する
-            csv_row = SearchIndexRow(csv_data, "終着駅作業") + 1;
-
             StaffData.TimeTable element = new StaffData.TimeTable();
+
+            // 始発駅作業で入換がある場合、タイムテーブルの最初に設定
+            csv_row = SearchIndexRow(csv_data, "始発駅作業");
+            if(csv_row >= 0)
+            {
+                if(csv_data[csv_row][csv_col] == "出区")
+                {
+                    element.ArrivalTime = new string[3] { "", "入", "換" };
+                    element.Supplement2 = "入換開始: " + ConvTime(csv_data[csv_row+1][csv_col]);
+                }
+            }
+
+            // 終着駅作業の次の次の行から検索を開始する
+            csv_row = SearchIndexRow(csv_data, "終着駅作業") + 2;
+
             for (; csv_row < csv_data.Length; csv_row++)
             {
                 string station = csv_data[csv_row][0];
