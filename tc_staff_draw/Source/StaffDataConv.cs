@@ -62,6 +62,48 @@ namespace tc_staff_draw
         /// <returns>-1: 指定した列車車両が無い</returns>
         static public int ConvStaffData(string[][]csv_data, ref StaffData staff_data, string train_number)
         {
+
+            // パッチ処理
+            Patch_CorrStartingStationLabel(ref csv_data);
+
+            // 本処理
+            return ConvMain(csv_data, ref staff_data, train_number);
+        }
+
+        /// <summary>
+        /// 「始発駅」が「終着駅」というラベルで出力されるOuDiaのバグ？を修正するパッチ
+        /// </summary>
+        static private void Patch_CorrStartingStationLabel(ref string[][] csv_data)
+        {
+            int count = 0;        // 「終着駅」ラベルが何個存在するか
+            int first_index = -1; // 「終着駅」ラベルが出現する最初の行
+
+            for(int i = 0; i < csv_data.Length; i++)
+            {
+                if (csv_data[i][0] == "終着駅")
+                {
+                    if(first_index < 0)
+                    {
+                        first_index = i;
+                    }
+                    count++;
+                }
+            }
+
+            if(count == 2)
+            {
+                if(csv_data[first_index + 1][0] == "始発駅作業")
+                {
+                    csv_data[first_index][0] = "始発駅";
+                }
+            }
+        }
+
+        /// <summary>
+        /// データ配列をStaffDataに変換する本処理
+        /// </summary>
+        static private int ConvMain(string[][] csv_data, ref StaffData staff_data, string train_number)
+        {
             int csv_row, csv_col;
 
 
@@ -93,29 +135,29 @@ namespace tc_staff_draw
             csv_row = SearchIndexRow(csv_data, "終着駅作業") + 1;
 
             StaffData.TimeTable element = new StaffData.TimeTable();
-            for(; csv_row < csv_data.Length; csv_row++)
+            for (; csv_row < csv_data.Length; csv_row++)
             {
                 string station = csv_data[csv_row][0];
-                string label   = csv_data[csv_row][1];
-                string value   = csv_data[csv_row][csv_col];
+                string label = csv_data[csv_row][1];
+                string value = csv_data[csv_row][csv_col];
 
                 // 時刻も番線も無い欄はスキップ
-                if (value == "")  continue;
+                if (value == "") continue;
 
                 // 駅名が変化したときステート変化
                 // (駅名がない場合は次の情報(改行)なので更新しない)
                 if ((element.Station != station) && (station != ""))
                 {
                     // 初めての停車駅・通過駅でなければ蓄積した情報を登録する
-                    if(element.Station != "")
+                    if (element.Station != "")
                     {
                         // 到着時刻、出発時刻が空のときは空白を登録
                         // (すでに空白があるときは登録しない）
-                        if(IsTimeNull(element.ArrivalTime) && IsTimeNull(element.DepatureTime))
+                        if (IsTimeNull(element.ArrivalTime) && IsTimeNull(element.DepatureTime))
                         {
                             element.Station = "";
                             element.Stop = false;
-                            if(staff_data.TimeTables.Last().Station != "")
+                            if (staff_data.TimeTables.Last().Station != "")
                             {
                                 staff_data.TimeTables.Add(element);
                             }
@@ -123,7 +165,7 @@ namespace tc_staff_draw
                         else
                         {
                             // 通過駅の場合は駅名をカッコでくくる
-                            if(element.Stop == false)
+                            if (element.Stop == false)
                             {
                                 element.Station = "(" + element.Station + ")";
                             }
@@ -141,7 +183,7 @@ namespace tc_staff_draw
                 }
                 else if (label == "着")
                 {
-                    if(value == " ﾚ")
+                    if (value == " ﾚ")
                     {
                         element.Stop = false;
                         //element.ArrivalTime = new string[3]{ " ﾚ", "", ""};
@@ -149,8 +191,8 @@ namespace tc_staff_draw
                     else
                     {
                         element.ArrivalTime = ConvHMS(value);
-                    }   
-                }                    
+                    }
+                }
                 else if (label == "発")
                 {
                     if (value == " ﾚ")
@@ -161,12 +203,12 @@ namespace tc_staff_draw
                     else
                     {
                         element.DepatureTime = ConvHMS(value);
-                    }                        
+                    }
                 }
                 else
                 {
                     // 時間の場合は"00:00:00"フォーマットに変換
-                    if(IsTime(value))
+                    if (IsTime(value))
                     {
                         value = ConvTime(value);
                     }
@@ -176,12 +218,12 @@ namespace tc_staff_draw
                     if (value[0] == '換')
                     {
                         element.ArrivalTime = new string[3] { "", "入", "換" };
-                        element.Supplement2 = "入換開始: "; 
+                        element.Supplement2 = "入換開始: ";
                     }
                     else
                     {
                         element.Supplement2 += value;
-                    }                   
+                    }
                 }
             }
 
@@ -198,9 +240,9 @@ namespace tc_staff_draw
 
             // 時が前の駅と同じ場合は空白にする(終着駅を除く)
             string h = staff_data.TimeTables[0].DepatureTime[0];
-            for(int i = 1; i < staff_data.TimeTables.Count - 1; i++)
+            for (int i = 1; i < staff_data.TimeTables.Count - 1; i++)
             {
-                if(staff_data.TimeTables[i].ArrivalTime[0] != "")
+                if (staff_data.TimeTables[i].ArrivalTime[0] != "")
                 {
                     if (staff_data.TimeTables[i].ArrivalTime[0] == h)
                     {
