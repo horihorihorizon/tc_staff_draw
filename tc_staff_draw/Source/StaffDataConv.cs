@@ -234,12 +234,6 @@ namespace tc_staff_draw
 
             // ------------- タイムテーブルのフォーマット -------------
 
-            // 上り列車の場合はテーブルを反転
-            if (Number(train_number) % 2 == 0)
-            {
-                staff_data.TimeTables.Reverse();
-            }
-
             // 時が前の駅と同じ場合は空白にする(終着駅を除く)
             string h = staff_data.TimeTables[0].DepatureTime[0];
             for (int i = 1; i < staff_data.TimeTables.Count - 1; i++)
@@ -292,7 +286,9 @@ namespace tc_staff_draw
             return ret;
         }
 
-        //列車番号から数字部分だけを取り出す
+        /// <summary>
+        /// 列車番号から数字部分だけを取り出す
+        /// </summary>
         static private int Number(string s)
         {
             string digits = Regex.Match(s, @"\d+").Value;
@@ -300,7 +296,7 @@ namespace tc_staff_draw
         }
 
         /// <summary>
-        /// 6桁の数字化を判定
+        /// 6桁の数字かを判定
         /// </summary>
         static private bool IsTime(string s)
         {
