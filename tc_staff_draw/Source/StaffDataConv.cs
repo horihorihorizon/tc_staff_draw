@@ -1,13 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Xml.Linq;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace tc_staff_draw
 {
@@ -62,14 +58,21 @@ namespace tc_staff_draw
         /// <returns>-1: 指定した列車車両が無い</returns>
         static public int ConvStaffData(string[][]csv_data, ref StaffData staff_data, string train_number)
         {
+            List<string[]> data;
 
             // パッチ処理
             Patch_CorrStartingStationLabel(ref csv_data);
 
-            SaveCsv(csv_data, "debug.csv");
+            // 列車番号の検索・抽出
+            if(ExtractTrain(csv_data, out data, train_number) == 0) return -1;
 
-            // 本処理
-            return ConvMain(csv_data, ref staff_data, train_number);
+            // 同一列車が複数列ある場合は1列に統合
+            CombSameTrain(data);
+
+            // StaffDataへの変換
+            ConvMain(data, ref staff_data, train_number);
+
+            return 0;
         }
 
         /// <summary>
@@ -102,57 +105,143 @@ namespace tc_staff_draw
         }
 
         /// <summary>
-        /// データ配列をStaffDataに変換する本処理
+        /// 複数列ある列車の情報を1列に統合する
         /// </summary>
-        static private int ConvMain(string[][] csv_data, ref StaffData staff_data, string train_number)
+        static private void CombSameTrain(List<string[]> data)
         {
-            int csv_row, csv_col;
+            if(data.Count <= 3) return;
+         
+            // 左 ← (上書き) ← 右
+            for(int delete_col = data.Count - 1; delete_col > 2; delete_col--)
+            {
+                // 始発駅と終着駅の統合処理
+                int row_start_station = Array.IndexOf(data[0], "始発駅");
+                int row_term_station = Array.IndexOf(data[0], "終着駅");
 
+                if (data[delete_col - 1][row_start_station] != data[delete_col][row_start_station])
+                {   // 始発駅が違う
 
-            // 列車番号が書かれている行を検索
-            csv_row = SearchIndexRow(csv_data, "列車番号");
+                    if(data[delete_col - 1][row_term_station] == data[delete_col][row_start_station])
+                    {  　//  左の終着駅が右の始発駅と同じ
 
-            // 列車番号が書かれている行から、指定した列車番号がある列を検索
-            csv_col = SearchIndexCol(csv_data, csv_row, train_number);
-            if (csv_col < 0) return -1;
+                        if(data[delete_col][row_term_station] != "江原信")
+                        {   // 右の終着駅が江原信ではない (江原信は終着駅にならない)
 
+                            // 右の終着駅で上書き
+                            data[delete_col - 1][row_term_station] = data[delete_col][row_term_station];
+                            data[delete_col - 1][row_term_station + 1] = "";
+                            data[delete_col - 1][row_term_station + 2] = "";
+                        }
+                    }
+                }
+
+                // 「終着駅作業」の次の次の行から下へ1セルずつ
+                for (int row = Array.IndexOf(data[0], "終着駅作業") + 2; row < data[delete_col].Length; row++)
+                {
+                    bool over_write = true;
+                    
+                    if(data[delete_col][row] == "")
+                    {   // 空白を上書きしない
+                        over_write = false;
+                    }
+                    else if(data[delete_col- 1][row] != "")
+                    {   // 既に値があるセルに上書きしない
+                        over_write = false;
+                    }
+
+                    if(over_write)
+                    {
+                        // 右のタイムテーブルを上書き
+                        data[delete_col - 1][row] = data[delete_col][row];
+                    }
+                }
+                data.RemoveAt(delete_col);
+            }
+        }
+
+        /// <summary>
+        /// 該当する列車番号の列を抽出する
+        /// </summary>
+        static private int ExtractTrain(string[][] csv_data, out List<string[]> data, string train_number)
+        {
+            int count = 0;
+            data = new List<string[]>();
+
+            int row = SearchIndexRow(csv_data, "列車番号");
+
+            data.Add(ExtractColumn(csv_data, 0));
+            data.Add(ExtractColumn(csv_data, 1));
+
+            for (int i = 0; i < csv_data[row].Length; i++)
+            {
+                if (csv_data[row][i] == train_number)
+                {
+                    data.Add(ExtractColumn(csv_data, i));
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// 2次元配列から指定した列を1次元配列で取り出す
+        /// </summary>
+        static private string[] ExtractColumn(string[][] csv_data, int col)
+        {
+            string[] array = new string[csv_data.Length];
+
+            for(int i = 0; i < array.Length; i++)
+            {
+                array[i] = csv_data[i][col];
+            }
+
+            return array;
+        }
+
+        /// <summary>
+        /// StaffDataへの変換
+        /// </summary>
+        static private void ConvMain(List<string[]> data, ref StaffData staff_data, string train_number)
+        {
+            int row;
+
+            // ------------- 種別の生成 -------------
+            staff_data.TrainType = data[2][Array.IndexOf(data[0], "列車種別")];
 
             // ----------- タイトルの生成 -----------
             staff_data.Titles = new string[5]
             {
                 DecideReshaku(train_number),
-                "　　列車番号　　" + csv_data[SearchIndexRow(csv_data, "列車番号")][csv_col],
-                "　　　　種別　　" + csv_data[SearchIndexRow(csv_data, "列車種別")][csv_col],
-                "　　　　行先　　" + csv_data[SearchIndexRow(csv_data, "終着駅")][csv_col],
+                "　　列車番号　　" + data[2][Array.IndexOf(data[0], "列車番号")],
+                "　　　　種別　　" + staff_data.TrainType,
+                "　　　　行先　　" + data[2][Array.IndexOf(data[0], "終着駅")],
                 "　　　　備考",
             };
-
-            // ------------- 種別の生成 -------------
-            staff_data.TrainType = csv_data[SearchIndexRow(csv_data, "列車種別")][csv_col];
 
             // -------- タイムテーブルの生成 --------
             staff_data.TimeTables = new List<StaffData.TimeTable>();
             StaffData.TimeTable element = new StaffData.TimeTable();
 
             // 始発駅作業で入換がある場合、タイムテーブルの最初に設定
-            csv_row = SearchIndexRow(csv_data, "始発駅作業");
-            if(csv_row >= 0)
+            row = Array.IndexOf(data[0], "始発駅作業");
+            if(row >= 0)
             {
-                if(csv_data[csv_row][csv_col] == "出区")
+                if (data[2][row] == "出区")
                 {
                     element.ArrivalTime = new string[3] { "", "入", "換" };
-                    element.Supplement2 = "入換開始: " + ConvTime(csv_data[csv_row+1][csv_col]);
+                    element.Supplement2 = "入換開始: " + ConvTime(data[2][row + 1]);
                 }
             }
 
             // 終着駅作業の次の次の行から検索を開始する
-            csv_row = SearchIndexRow(csv_data, "終着駅作業") + 2;
+            row = Array.IndexOf(data[0], "終着駅作業") + 2;
 
-            for (; csv_row < csv_data.Length; csv_row++)
+            for (; row < data[0].Length; row++)
             {
-                string station = csv_data[csv_row][0];
-                string label = csv_data[csv_row][1];
-                string value = csv_data[csv_row][csv_col];
+                string station = data[0][row];
+                string label = data[1][row];
+                string value = data[2][row];
 
                 // 時刻も番線も無い欄はスキップ
                 if (value == "") continue;
@@ -274,7 +363,6 @@ namespace tc_staff_draw
                 }
             }
 
-            return 0;
         }
 
         /// <summary>
@@ -413,6 +501,24 @@ namespace tc_staff_draw
                 for(int j = 0; j < data[i].Length; j++)
                 {
                     str += data[i][j] + ",";
+                }
+                sw.WriteLine(str);
+            }
+            sw.Close();
+        }
+
+        /// <summary>
+        /// 配列をCSVで保存する
+        /// </summary>
+        static private void SaveCsv(List<string[]> data, string filename)
+        {
+            StreamWriter sw = new StreamWriter(filename, false, Encoding.UTF8);
+            for (int i = 0; i < data[0].Length; i++)
+            {
+                string str = "";
+                for (int j = 0; j < data.Count; j++)
+                {
+                    str += data[j][i] + ",";
                 }
                 sw.WriteLine(str);
             }
