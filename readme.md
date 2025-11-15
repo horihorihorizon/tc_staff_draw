@@ -64,3 +64,6 @@ form.DrawAll();
 
 `<GlobalColors>` はスタフ全体、  
 `<TypeNColors>` ～ `<TypeZColors>` 各列車種別固有の配色です。
+
+## 作業中の内容  
+* スタフの拡大・縮小が出来るようにする
