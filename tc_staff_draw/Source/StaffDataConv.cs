@@ -236,6 +236,7 @@ namespace tc_staff_draw
 
             // 終着駅作業の次の次の行から検索を開始する
             row = Array.IndexOf(data[0], "終着駅作業") + 2;
+            string previous_label = "";
 
             for (; row < data[0].Length; row++)
             {
@@ -307,6 +308,26 @@ namespace tc_staff_draw
                         element.DepatureTime = ConvHMS(value);
                     }
                 }
+                else if (label.Length >= 3  && label.Substring(0, 3) == "前作業")
+                {
+                    // '換'の場合は到着時刻に"入""換"を挿入
+                    // さらに右側に"入換開始："を挿入
+                    if (value[0] == '換')
+                    {
+                        element.ArrivalTime = new string[3] { "", "入", "換" };
+                        element.Supplement2 = "入換開始: ";
+                    }
+                }
+                else if (label.Length >= 3 && label.Substring(0, 3) == "後作業")
+                {
+                    // '換'の場合は出発時刻に"入""換"を挿入
+                    // さらに右側に"入換開始："を挿入
+                    if (value[0] == '換')
+                    {
+                        element.DepatureTime = new string[3] { "", "入", "換" };
+                        element.Supplement2_2 = "入換開始: ";
+                    }
+                }
                 else
                 {
                     // 時間の場合は"00:00:00"フォーマットに変換
@@ -315,18 +336,17 @@ namespace tc_staff_draw
                         value = ConvTime(value);
                     }
 
-                    // '換'の場合は到着時刻に"入""換"を挿入
-                    // さらに右側に"入換開始："を挿入
-                    if (value[0] == '換')
-                    {
-                        element.ArrivalTime = new string[3] { "", "入", "換" };
-                        element.Supplement2 = "入換開始: ";
-                    }
-                    else
+                    if (previous_label.Substring(0, 3) == "前作業")
                     {
                         element.Supplement2 += value;
                     }
+                    else if (previous_label.Substring(0, 3) == "後作業")
+                    {
+                        element.Supplement2_2 += value;
+                    }
                 }
+
+                previous_label = label;
             }
 
             // 最後の要素をテーブルに追加

@@ -177,6 +177,8 @@ namespace tc_staff_draw
                 // 入替時刻等（左から6番目）
                 rect = new Rectangle(pos_x, pos_y, Design.TimeTables.WidthSup2, Design.TimeTables.Height);
                 DrawString(buffer, Data.TimeTables[i].Supplement2, font, brush_text, InnerRectangle(rect,1));
+                rect = new Rectangle(pos_x, pos_y + Design.TimeTables.Height, Design.TimeTables.WidthSup2, Design.TimeTables.Height);
+                DrawString(buffer, Data.TimeTables[i].Supplement2_2, font, brush_text, InnerRectangle(rect, 1));
                 pos_x += rect.Width;
 
                 pos_y += height;

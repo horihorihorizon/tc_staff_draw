@@ -48,6 +48,11 @@ namespace tc_staff_draw
             public string Supplement2 = "";
 
             /// <summary>
+            /// （一番右）入替開始時刻等(2行目)
+            /// </summary>
+            public string Supplement2_2 = "";
+
+            /// <summary>
             /// 停車駅を表すフラグ
             /// </summary>
             public bool Stop = true;
