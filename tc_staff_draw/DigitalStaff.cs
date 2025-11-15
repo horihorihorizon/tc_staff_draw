@@ -54,6 +54,8 @@ namespace tc_staff_draw
         /// </summary>
         public void LoadStaff(string train_number)
         {
+            if(staff_setting.init == false) return;
+
             TrainNumber = train_number;
 
             foreach (string csv in staff_setting.OuDiaCsv)

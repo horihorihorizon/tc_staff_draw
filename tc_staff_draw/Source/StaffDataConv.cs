@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Forms;
 
 namespace tc_staff_draw
 {
@@ -17,10 +18,23 @@ namespace tc_staff_draw
         /// </summary>
         static public string[][] LoadCsv(string filename)
         {
-            FileStream fs = File.OpenRead(filename);
-            StreamReader sr = new StreamReader(fs);
-            string csv = sr.ReadToEnd();
-            fs.Close();
+            FileStream fs;
+            StreamReader sr;
+            string csv = "";
+
+            try
+            {
+                fs = File.OpenRead(filename);
+                sr = new StreamReader(fs);
+                csv = sr.ReadToEnd();
+                fs.Close();
+            }
+            catch (FileNotFoundException ex)
+            {
+                string msg = "CSVファイル \'" + filename + "\' の読み込みに失敗しました。\n\n";
+                MessageBox.Show(msg + ex.Message);
+                return null;
+            }
 
             // OuDiaSecondで出力したcsvを行列(mtcsv[][])に変換
             csv = csv.Replace("\r\n", "\n");
@@ -56,8 +70,11 @@ namespace tc_staff_draw
         /// <param name="staff_data">変換したスタフデータ</param>
         /// <param name="train_number">列車番号</param>
         /// <returns>-1: 指定した列車車両が無い</returns>
+        /// <returns>-2: CSVデータがない</returns>
         static public int ConvStaffData(string[][]csv_data, ref StaffData staff_data, string train_number)
         {
+            if (csv_data == null) return -2;
+
             List<string[]> data;
 
             // パッチ処理

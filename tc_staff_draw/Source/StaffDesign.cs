@@ -16,17 +16,17 @@ namespace tc_staff_draw
             /// <summary>
             /// 背景色
             /// </summary>
-            public Color BackColor { get; set; }
+            public Color BackColor { get; set; } = Color.FromArgb(255, 255, 255);
 
             /// <summary>
             /// 線の色
             /// </summary>
-            public Color LineColor { get; set; }
+            public Color LineColor { get; set; } = Color.FromArgb(0 ,0 ,0);
 
             /// <summary>
             /// 文字色
             /// </summary>
-            public Color FontColor { get; set; }
+            public Color FontColor { get; set; } = Color.FromArgb(0, 0, 0);
 
             /// <summary>
             /// フォント
@@ -64,12 +64,12 @@ namespace tc_staff_draw
             /// <summary>
             /// 背景色
             /// </summary>
-            public Color BackColor { get; set; }
+            public Color BackColor { get; set; } = Color.FromArgb(255, 255, 255);
 
             /// <summary>
             /// 文字色
             /// </summary>
-            public Color FontColor { get; set; }
+            public Color FontColor { get; set; } = Color.FromArgb(0, 0, 0);
 
             /// <summary>
             /// フォント
@@ -90,12 +90,12 @@ namespace tc_staff_draw
             /// <summary>
             /// 停車駅の背景色
             /// </summary>
-            public Color BackColorStopStation { get; set; }
+            public Color BackColorStopStation { get; set; } = Color.FromArgb(255, 255, 255);
 
             /// <summary>
             /// 停車駅の文字色
             /// </summary>
-            public Color FontColorStopStation { get; set; }
+            public Color FontColorStopStation { get; set; } = Color.FromArgb(0, 0, 0);
 
             /// <summary>
             /// 停車駅のフォント
@@ -105,12 +105,12 @@ namespace tc_staff_draw
             /// <summary>
             /// 通過駅の背景色
             /// </summary>
-            public Color BackColorTransitStation { get; set; }
+            public Color BackColorTransitStation { get; set; } = Color.FromArgb(255, 255, 255);
 
             /// <summary>
             /// 通過駅の文字色
             /// </summary>
-            public Color FontColorTransitStation { get; set; }
+            public Color FontColorTransitStation { get; set; } = Color.FromArgb(0, 0, 0);
 
             /// <summary>
             /// 通過駅のフォント
@@ -168,22 +168,22 @@ namespace tc_staff_draw
 
     public class StaffTheme
     {
-        public GlobalColor GlobalColors;
-        public LocalColor TypeNColors;
-        public LocalColor TypeAColors;
-        public LocalColor TypeBColors;
-        public LocalColor TypeCColors;
-        public LocalColor TypeKColors;
-        public LocalColor TypeZColors;
+        public GlobalColor GlobalColors = new GlobalColor();
+        public LocalColor TypeNColors = new LocalColor();
+        public LocalColor TypeAColors = new LocalColor();
+        public LocalColor TypeBColors = new LocalColor();
+        public LocalColor TypeCColors = new LocalColor();
+        public LocalColor TypeKColors = new LocalColor();
+        public LocalColor TypeZColors = new LocalColor();
 
-        public struct GlobalColor
+        public class GlobalColor
         {
             [XmlElement("BackColor")]
-            public ColorRGB BackColor;
+            public ColorRGB BackColor = new ColorRGB(255, 255, 255);
             [XmlElement("LineColor")]
-            public ColorRGB LineColor;
+            public ColorRGB LineColor = new ColorRGB(0, 0, 0);
             [XmlElement("FontColor")]
-            public ColorRGB FontColor;
+            public ColorRGB FontColor = new ColorRGB(0, 0, 0);
 
             public StaffDesign Phase(StaffDesign staffDesign)
             {
@@ -194,20 +194,20 @@ namespace tc_staff_draw
             }
         }
 
-        public struct LocalColor
+        public class LocalColor
         {
             [XmlElement("BackColorTrainType_____")]
-            public ColorRGB BackColorTrainType;
+            public ColorRGB BackColorTrainType = new ColorRGB(255, 255, 255);
             [XmlElement("FontColorTrainType_____")]
-            public ColorRGB FontColorTrainType;
+            public ColorRGB FontColorTrainType = new ColorRGB(0, 0, 0);
             [XmlElement("BackColorStopStation___")]
-            public ColorRGB BackColorStopStation;
+            public ColorRGB BackColorStopStation = new ColorRGB(255, 255, 255);
             [XmlElement("FontColorStopStation___")]
-            public ColorRGB FontColorStopStation;
+            public ColorRGB FontColorStopStation = new ColorRGB(0, 0, 0);
             [XmlElement("BackColorTransitStation")]
-            public ColorRGB BackColorTransitStation;
+            public ColorRGB BackColorTransitStation = new ColorRGB(255, 255, 255);
             [XmlElement("FontColorTransitStation")]
-            public ColorRGB FontColorTransitStation;
+            public ColorRGB FontColorTransitStation = new ColorRGB(0, 0, 0);
 
             public StaffDesign Phase(StaffDesign staffDesign)
             {
