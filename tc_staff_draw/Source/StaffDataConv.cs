@@ -62,9 +62,10 @@ namespace tc_staff_draw
 
             // パッチ処理
             Patch_CorrStartingStationLabel(ref csv_data);
+            Patch_TrainTypeTest(ref csv_data);
 
             // 列車番号の検索・抽出
-            if(ExtractTrain(csv_data, out data, train_number) == 0) return -1;
+            if (ExtractTrain(csv_data, out data, train_number) == 0) return -1;
 
             // 同一列車が複数列ある場合は1列に統合
             CombSameTrain(data);
@@ -100,6 +101,22 @@ namespace tc_staff_draw
                 if(csv_data[first_index + 1][0] == "始発駅作業")
                 {
                     csv_data[first_index][0] = "始発駅";
+                }
+            }
+        }
+
+        /// <summary>
+        /// 種別「試転」を「回送」に変更する
+        /// </summary>
+        static private void Patch_TrainTypeTest(ref string[][] csv_data)
+        {
+            int row = SearchIndexRow(csv_data, "列車種別");
+
+            for(int i = 0; i < csv_data[row].Length; i++)
+            {
+                if (csv_data[row][i] == "試転")
+                {
+                    csv_data[row][i] = "回送";
                 }
             }
         }
